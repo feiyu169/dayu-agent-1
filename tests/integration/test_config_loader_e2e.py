@@ -53,12 +53,12 @@ def test_prompt_asset_store_reads_manifest_file() -> None:
 
 
 def test_prompt_asset_store_reads_repair_manifest_file() -> None:
-    """验证 prompt 资产仓储可读取 repair scene manifest。"""
+    """验证 prompt 资产仓储可读取 code_fix scene manifest。"""
 
     store = FilePromptAssetStore(ConfigFileResolver())
-    content = store.load_scene_manifest("repair")
+    content = store.load_scene_manifest("code_fix")
 
-    assert content["scene"] == "repair"
+    assert content["scene"] == "code_fix"
 
 
 def test_prompt_asset_store_reads_prompt_manifest_file() -> None:

@@ -289,7 +289,7 @@ class SceneContractPreparer:
         """获取或创建 fix scene 的已解析执行信息。"""
 
         return self.get_or_create_prepared_scene(
-            scene_name=WriteSceneName.FIX,
+            scene_name=WriteSceneName.PLACEHOLDER_FIX,
             agent_label="占位符补强 Agent",
             create_agent=self._create_fix_agent,
         )
@@ -307,7 +307,7 @@ class SceneContractPreparer:
         """获取或创建 repair scene 的已解析执行信息。"""
 
         return self.get_or_create_prepared_scene(
-            scene_name=WriteSceneName.REPAIR,
+            scene_name=WriteSceneName.CODE_FIX,
             agent_label="repair Agent",
             create_agent=self._create_repair_agent,
         )
@@ -368,7 +368,7 @@ class SceneContractPreparer:
         """解析占位符补强 scene 的静态执行信息。"""
 
         return self._scene_execution_acceptance_preparer.prepare(
-            WriteSceneName.FIX,
+            WriteSceneName.PLACEHOLDER_FIX,
             self._build_primary_scene_execution_options(),
         )
 
@@ -384,7 +384,7 @@ class SceneContractPreparer:
         """解析 repair scene 的静态执行信息。"""
 
         return self._scene_execution_acceptance_preparer.prepare(
-            WriteSceneName.REPAIR,
+            WriteSceneName.CODE_FIX,
             self._build_primary_scene_execution_options(),
         )
 

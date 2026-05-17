@@ -491,7 +491,7 @@ def test_repair_scene_and_task_align_on_notes_when_patch_cannot_fully_fix() -> N
     """验证 repair scene 与 task 对无法完全修复时的 notes 语义保持一致。"""
 
     store = FilePromptAssetStore(ConfigFileResolver())
-    scene_content = store.load_fragment_template("scenes/repair.md")
+    scene_content = store.load_fragment_template("scenes/code_fix.md")
     task_content = store.load_task_prompt("repair_chapter")
 
     assert "应在 `notes` 中说明原因" in scene_content
@@ -645,9 +645,9 @@ def test_load_scene_manifest_reads_repair_manifest() -> None:
     """验证 scene manifest 可按场景名读取 repair。"""
 
     store = FilePromptAssetStore(ConfigFileResolver())
-    manifest = store.load_scene_manifest("repair")
+    manifest = store.load_scene_manifest("code_fix")
 
-    assert manifest["scene"] == "repair"
+    assert manifest["scene"] == "code_fix"
     assert manifest["model"]["default_name"] == "mimo-v2.5-pro-plan"
     assert manifest["model"]["allowed_names"] == _EXPECTED_WRITE_ALLOWED_NAMES
     assert manifest["model"]["temperature_profile"] == "write"
@@ -819,11 +819,11 @@ def test_fix_scene_manifest_registers_its_own_tools_and_contract() -> None:
     """验证 fix scene 具备独立 manifest 与 scene 契约。"""
 
     store = FilePromptAssetStore(ConfigFileResolver())
-    manifest = store.load_scene_manifest("fix")
+    manifest = store.load_scene_manifest("placeholder_fix")
     fragment_ids = {fragment["id"] for fragment in manifest["fragments"]}
-    content = store.load_fragment_template("scenes/fix.md")
+    content = store.load_fragment_template("scenes/placeholder_fix.md")
 
-    assert manifest["scene"] == "fix"
+    assert manifest["scene"] == "placeholder_fix"
     assert manifest["model"]["default_name"] == "mimo-v2.5-pro-plan"
     assert manifest["model"]["allowed_names"] == _EXPECTED_WRITE_ALLOWED_NAMES
     assert manifest["model"]["temperature_profile"] == "write"
@@ -849,11 +849,11 @@ def test_write_related_manifests_move_dynamic_fragments_after_stable_scene() -> 
         "write": ("base_agents", "base_soul", "base_fact_rules", "base_tools", "write_scene"),
         "regenerate": ("base_agents", "base_soul", "base_fact_rules", "base_tools", "regenerate_scene"),
         "decision": ("base_agents", "base_soul", "base_fact_rules", "base_tools", "decision_scene"),
-        "fix": ("base_agents", "base_soul", "base_fact_rules", "base_tools", "fix_scene"),
+        "placeholder_fix": ("base_agents", "base_soul", "base_fact_rules", "base_tools", "fix_scene"),
         "confirm": ("base_agents", "base_fact_rules", "base_tools", "confirm_scene"),
         "overview": ("base_agents", "base_soul", "base_fact_rules", "overview_scene"),
         "audit": ("base_agents", "base_fact_rules", "audit_scene"),
-        "repair": ("base_agents", "base_soul", "base_fact_rules", "repair_scene"),
+        "code_fix": ("base_agents", "base_soul", "base_fact_rules", "repair_scene"),
     }
 
     for scene_name, prefix in expected_fragment_orders.items():
@@ -869,7 +869,7 @@ def test_manifests_no_longer_declare_tool_call_budget_threshold_context() -> Non
 
     store = FilePromptAssetStore(ConfigFileResolver())
 
-    for scene_name in ("write", "regenerate", "decision", "fix", "confirm", "audit", "repair", "overview", "interactive", "prompt"):
+    for scene_name in ("write", "regenerate", "decision", "placeholder_fix", "confirm", "audit", "code_fix", "overview", "interactive", "prompt"):
         manifest = store.load_scene_manifest(scene_name)
         for fragment in manifest["fragments"]:
             context_keys = tuple(fragment.get("context_keys", ()))
@@ -882,7 +882,7 @@ def test_base_directories_only_attached_when_scene_really_needs_doc_tools() -> N
 
     store = FilePromptAssetStore(ConfigFileResolver())
 
-    for scene_name in ("write", "regenerate", "fix", "decision", "confirm", "overview", "audit", "repair", "interactive", "prompt"):
+    for scene_name in ("write", "regenerate", "placeholder_fix", "decision", "confirm", "overview", "audit", "code_fix", "interactive", "prompt"):
         manifest = store.load_scene_manifest(scene_name)
         fragment_ids = {fragment["id"] for fragment in manifest["fragments"]}
         assert "base_directories" not in fragment_ids
@@ -894,7 +894,7 @@ def test_audit_and_repair_still_keep_base_user_slot_for_relative_time_checks() -
 
     store = FilePromptAssetStore(ConfigFileResolver())
 
-    for scene_name in ("audit", "repair"):
+    for scene_name in ("audit", "code_fix"):
         manifest = store.load_scene_manifest(scene_name)
         assert _require_context_slots(manifest) == ("fins_default_subject", "base_user")
 

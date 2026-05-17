@@ -542,7 +542,7 @@ class ChapterExecutionCoordinator:
                 chapter_title=task.title,
                 prompt_name="repair_chapter",
                 phase=phase,
-                scene_name="repair",
+                scene_name="code_fix",
             ),
             module=MODULE,
         )

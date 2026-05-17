@@ -179,8 +179,8 @@ _DEFAULT_SCENE_MODELS = {
     "overview": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
     "decision": SceneModelConfig(name="deepseek-v4-flash-thinking", temperature=0.7),
     "regenerate": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
-    "fix": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
-    "repair": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
+    "placeholder_fix": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
+    "code_fix": SceneModelConfig(name="deepseek-v4-flash", temperature=0.7),
     "audit": SceneModelConfig(name="deepseek-v4-flash-thinking", temperature=0.7),
     "confirm": SceneModelConfig(name="deepseek-v4-flash-thinking", temperature=0.7),
 }
@@ -292,8 +292,8 @@ def _build_test_model_config(model_name: str) -> ModelConfig:
                         "regenerate",
                         "decision",
                         "overview",
-                        "fix",
-                        "repair",
+                        "placeholder_fix",
+                        "code_fix",
                         "audit",
                         "confirm",
                     )
@@ -909,15 +909,15 @@ class _FakePromptAssetStore:
                     {"id": "overview_scene", "type": "SCENE", "path": "scenes/overview.md", "order": 900},
                 ],
             },
-            "fix": {
-                "scene": "fix",
+            "placeholder_fix": {
+                "scene": "placeholder_fix",
                 "model": {
                     "default_name": "deepseek-v4-flash",
                     "allowed_names": ["deepseek-v4-flash"],
                     "temperature_profile": "write",
                 },
                 "version": "v1",
-                "description": "fix",
+                "description": "placeholder_fix",
                 "extends": [],
                 "tool_selection": {"mode": "select", "tool_tags_any": ["fins", "web"]},
                 "defaults": {"missing_fragment_policy": "error"},
@@ -927,18 +927,18 @@ class _FakePromptAssetStore:
                     {"id": "base_soul", "type": "SOUL", "path": "base/soul.md", "order": 200},
                     {"id": "base_fact_rules", "type": "SOUL", "path": "base/fact_rules.md", "order": 250},
                     {"id": "base_user", "type": "USER", "path": "base/user.md", "order": 300},
-                    {"id": "fix_scene", "type": "SCENE", "path": "scenes/fix.md", "order": 900},
+                    {"id": "fix_scene", "type": "SCENE", "path": "scenes/placeholder_fix.md", "order": 900},
                 ],
             },
-            "repair": {
-                "scene": "repair",
+            "code_fix": {
+                "scene": "code_fix",
                 "model": {
                     "default_name": "deepseek-v4-flash",
                     "allowed_names": ["deepseek-v4-flash"],
                     "temperature_profile": "write",
                 },
                 "version": "v1",
-                "description": "repair",
+                "description": "code_fix",
                 "extends": [],
                 "tool_selection": {"mode": "none"},
                 "defaults": {"missing_fragment_policy": "error"},
@@ -947,7 +947,7 @@ class _FakePromptAssetStore:
                     {"id": "base_soul", "type": "SOUL", "path": "base/soul.md", "order": 200},
                     {"id": "base_fact_rules", "type": "SOUL", "path": "base/fact_rules.md", "order": 250},
                     {"id": "base_user", "type": "USER", "path": "base/user.md", "order": 300},
-                    {"id": "repair_scene", "type": "SCENE", "path": "scenes/repair.md", "order": 900}
+                    {"id": "repair_scene", "type": "SCENE", "path": "scenes/code_fix.md", "order": 900}
                 ],
             },
             "audit": {
@@ -1013,13 +1013,13 @@ class _FakePromptAssetStore:
             "capabilities/fins_default_subject.md": "# 当前分析对象\n{{ticker_context}}",
             "scenes/audit.md": "你是财报章节审计助手。",
             "scenes/confirm.md": "你是财报章节证据复核助手。",
-            "scenes/repair.md": "你是财报章节局部修复助手。",
+            "scenes/code_fix.md": "你是财报章节局部修复助手。",
             "scenes/write.md": "你是财报章节写作助手。",
             "scenes/infer.md": "你是公司业务类型与关键约束判断助手。",
             "scenes/regenerate.md": "你是财报章节整章重建助手。",
             "scenes/decision.md": "你是财报章节研究决策综合助手。",
             "scenes/overview.md": "你是第0章投资要点概览封面页助手。",
-            "scenes/fix.md": "你是财报章节占位符补强助手。",
+            "scenes/placeholder_fix.md": "你是财报章节占位符补强助手。",
         }
         if fragment_path in mapping:
             return mapping[fragment_path]
@@ -3656,7 +3656,7 @@ def test_create_repair_agent_uses_repair_scene_without_tools(
     )
     runner._preparer._create_repair_agent()
 
-    assert any(call["scene_name"] == "repair" for call in provider.prepare_calls)
+    assert any(call["scene_name"] == "code_fix" for call in provider.prepare_calls)
 
 
 @pytest.mark.unit
@@ -3699,8 +3699,8 @@ def test_create_write_and_audit_agents_use_separate_model_overrides(tmp_path: Pa
                 "write": ("write-override", 0.3),
                 "decision": ("audit-override", 0.3),
                 "regenerate": ("write-override", 0.3),
-                "fix": ("write-override", 0.3),
-                "repair": ("write-override", 0.3),
+                "placeholder_fix": ("write-override", 0.3),
+                "code_fix": ("write-override", 0.3),
                 "audit": ("audit-override", 0.3),
                 "confirm": ("audit-override", 0.3),
             }
@@ -4046,8 +4046,8 @@ def test_should_skip_with_resume() -> None:
                 "write": ("m1", 0.7),
                 "decision": ("m2", 0.7),
                 "regenerate": ("m1", 0.7),
-                "fix": ("m1", 0.7),
-                "repair": ("m1", 0.7),
+                "placeholder_fix": ("m1", 0.7),
+                "code_fix": ("m1", 0.7),
                 "audit": ("m2", 0.7),
                 "confirm": ("m2", 0.7),
             }
@@ -4621,8 +4621,8 @@ def test_single_chapter_run_does_not_eagerly_create_unused_agents(
     monkeypatch.setattr(runner._preparer, "_create_write_agent", lambda: created_scenes.append("write") or object())
     monkeypatch.setattr(runner._preparer, "_create_decision_agent", lambda: created_scenes.append("decision") or object())
     monkeypatch.setattr(runner._preparer, "_create_regenerate_agent", lambda: created_scenes.append("regenerate") or object())
-    monkeypatch.setattr(runner._preparer, "_create_fix_agent", lambda: created_scenes.append("fix") or object())
-    monkeypatch.setattr(runner._preparer, "_create_repair_agent", lambda: created_scenes.append("repair") or object())
+    monkeypatch.setattr(runner._preparer, "_create_fix_agent", lambda: created_scenes.append("placeholder_fix") or object())
+    monkeypatch.setattr(runner._preparer, "_create_repair_agent", lambda: created_scenes.append("code_fix") or object())
     monkeypatch.setattr(runner._preparer, "_create_audit_agent", lambda: created_scenes.append("audit") or object())
     monkeypatch.setattr(runner._preparer, "_create_confirm_agent", lambda: created_scenes.append("confirm") or object())
     monkeypatch.setattr(

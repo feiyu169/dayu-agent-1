@@ -1,5 +1,5 @@
 {
-  "scene": "repair",
+  "scene": "code_fix",
   "model": {
     "default_name": "mimo-v2.5-pro-plan",
     "allowed_names": [
@@ -62,7 +62,7 @@
     {
       "id": "repair_scene",
       "type": "SCENE",
-      "path": "scenes/repair.md",
+      "path": "scenes/code_fix.md",
       "required": true,
       "order": 400
     }

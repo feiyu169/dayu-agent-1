@@ -196,7 +196,7 @@ def _manifest_file_lock(output_dir: Path) -> Iterator[TextIO]:
 _CHAPTER_WRITE_STAGE_ORDER: dict[str, int] = {
     "initial": 0,
     "initial_fix_placeholders": 1,
-    "repair": 2,
+    "code_fix": 2,  # 原 repair
     "regenerate": 3,
 }
 _CHAPTER_WRITE_STAGE_PATTERN = re.compile(

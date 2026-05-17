@@ -14,8 +14,8 @@ class WriteSceneName(StrEnum):
 
     WRITE = "write"
     REGENERATE = "regenerate"
-    FIX = "fix"
-    REPAIR = "repair"
+    PLACEHOLDER_FIX = "placeholder_fix"  # 原 FIX，占位符补强
+    CODE_FIX = "code_fix"  # 原 REPAIR，局部代码修复
     INFER = "infer"
     DECISION = "decision"
     AUDIT = "audit"
@@ -26,8 +26,8 @@ class WriteSceneName(StrEnum):
 PRIMARY_WRITE_SCENES: tuple[WriteSceneName, ...] = (
     WriteSceneName.WRITE,
     WriteSceneName.REGENERATE,
-    WriteSceneName.FIX,
-    WriteSceneName.REPAIR,
+    WriteSceneName.PLACEHOLDER_FIX,
+    WriteSceneName.CODE_FIX,
 )
 """主写作模型使用的核心 scene 集合。"""
 

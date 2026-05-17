@@ -38,7 +38,7 @@ from dayu.engine.security import check_input
 
 # ChatService 允许的 scene_name 白名单。
 # 包含：CLI 交互 (interactive)、微信 (wechat)、prompt 服务 (prompt/prompt_mt)、
-# write pipeline 全部 scene (write/regenerate/fix/repair/infer/decision/audit/confirm/overview)。
+# write pipeline 全部 scene (write/regenerate/placeholder_fix/code_fix/infer/decision/audit/confirm/overview)。
 # 未在此集合中的 scene_name 将被拒绝，防止 scene 注入攻击。
 _CHAT_ALLOWED_SCENES: frozenset[str] = frozenset({
     "interactive",
