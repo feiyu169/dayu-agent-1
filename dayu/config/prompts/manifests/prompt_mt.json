@@ -58,7 +58,7 @@
     },
     {
       "id": "base_fact_rules",
-      "type": "SOUL",
+      "type": "RULES",
       "path": "base/fact_rules.md",
       "required": true,
       "order": 300

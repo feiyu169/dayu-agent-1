@@ -26,12 +26,27 @@ from dayu.services.contracts import (
     ChatTurnSubmission,
 )
 from dayu.services.internal.session_coordinator import ServiceSessionCoordinator
+from dayu.services.internal.write_pipeline.enums import WriteSceneName
 from dayu.services.prompt_contributions import (
     build_base_user_contribution,
     build_optional_fins_subject_contribution,
 )
 from dayu.services.protocols import ChatServiceProtocol
 from dayu.services.scene_execution_acceptance import AcceptedSceneExecution, SceneExecutionAcceptancePreparer
+from dayu.engine.security import check_input
+
+
+# ChatService 允许的 scene_name 白名单。
+# 包含：CLI 交互 (interactive)、微信 (wechat)、prompt 服务 (prompt/prompt_mt)、
+# write pipeline 全部 scene (write/regenerate/fix/repair/infer/decision/audit/confirm/overview)。
+# 未在此集合中的 scene_name 将被拒绝，防止 scene 注入攻击。
+_CHAT_ALLOWED_SCENES: frozenset[str] = frozenset({
+    "interactive",
+    "wechat",
+    "prompt",
+    "prompt_mt",
+    *{s.value for s in WriteSceneName},
+})
 
 
 @dataclass(frozen=True)
@@ -260,9 +275,22 @@ class ChatService(ChatServiceProtocol):
             if not stripped_scene_name:
                 raise ValueError("scene_name 不能为空字符串；如需默认 scene 请传 None")
             scene_name = stripped_scene_name
+        # 白名单校验：防止 scene 注入攻击
+        if scene_name not in _CHAT_ALLOWED_SCENES:
+            raise ValueError(
+                f"scene_name 不在允许列表中: {scene_name!r}；"
+                f"允许的 scene: {sorted(_CHAT_ALLOWED_SCENES)}"
+            )
         user_message = str(request.user_text or "").strip()
         if not user_message:
             raise ValueError("聊天输入不能为空")
+        # 输入安全检查：检测 prompt injection 攻击
+        security_result = check_input(user_message)
+        if not security_result.is_safe:
+            raise ValueError(
+                f"输入安全检查未通过 (风险级别: {security_result.risk_level}): "
+                f"{'; '.join(security_result.issues[:3])}"
+            )
         try:
             accepted_scene = self.scene_execution_acceptance_preparer.prepare(scene_name, request.execution_options)
         except FileNotFoundError as exc:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import shutil
-from typing import BinaryIO, Optional
+from typing import BinaryIO, ClassVar, Optional
 
 from dayu.fins.domain.document_models import (
     DocumentEntry,
@@ -43,6 +43,9 @@ class _FsBlobMixin(_FsStorageInfra):
             for child in sorted(directory.iterdir(), key=lambda item: item.name)
         ]
 
+    # 文件读取大小限制（100MB），防止 OOM
+    _MAX_READ_FILE_BYTES: ClassVar[int] = 100 * 1024 * 1024
+
     def read_file_bytes(self, handle: SourceHandle | ProcessedHandle, filename: str) -> bytes:
         """读取文档目录下的单个文件内容。
 
@@ -56,6 +59,7 @@ class _FsBlobMixin(_FsStorageInfra):
         Raises:
             FileNotFoundError: 文件不存在时抛出。
             IsADirectoryError: 目标为目录时抛出。
+            ValueError: 文件大小超过限制时抛出。
             OSError: 读取失败时抛出。
         """
 
@@ -64,6 +68,13 @@ class _FsBlobMixin(_FsStorageInfra):
             raise FileNotFoundError(f"文件不存在: {path}")
         if path.is_dir():
             raise IsADirectoryError(f"目标是目录，无法按文件读取: {path}")
+        # 文件大小检查，防止 OOM
+        file_size = path.stat().st_size
+        if file_size > self._MAX_READ_FILE_BYTES:
+            raise ValueError(
+                f"文件大小 ({file_size / 1024 / 1024:.1f}MB) 超过限制 "
+                f"({self._MAX_READ_FILE_BYTES / 1024 / 1024:.0f}MB): {path}"
+            )
         return path.read_bytes()
 
     def delete_entry(self, handle: SourceHandle | ProcessedHandle, name: str) -> None:

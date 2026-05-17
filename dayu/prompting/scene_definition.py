@@ -37,6 +37,7 @@ class PromptFragmentType(str, Enum):
     SOUL = "SOUL"
     USER = "USER"
     TOOLS = "TOOLS"
+    RULES = "RULES"  # 事实/引用规则等执行约束，区别于 SOUL（人格身份）
     MEMORY = "MEMORY"
     SKILL = "SKILL"
     SCENE = "SCENE"
