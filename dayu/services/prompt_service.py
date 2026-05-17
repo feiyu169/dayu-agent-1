@@ -18,6 +18,7 @@ from dayu.services.prompt_contributions import (
 )
 from dayu.services.protocols import PromptServiceProtocol
 from dayu.services.scene_execution_acceptance import SceneExecutionAcceptancePreparer
+from dayu.engine.security import check_input
 
 
 @dataclass
@@ -55,6 +56,13 @@ class PromptService(PromptServiceProtocol):
         user_message = str(request.user_text or "").strip()
         if not user_message:
             raise ValueError("Prompt 输入不能为空")
+        # 输入安全检查：检测 prompt injection 攻击
+        security_result = check_input(user_message)
+        if not security_result.is_safe:
+            raise ValueError(
+                f"输入安全检查未通过 (风险级别: {security_result.risk_level}): "
+                f"{'; '.join(security_result.issues[:3])}"
+            )
 
         coordinator = ServiceSessionCoordinator(
             host=self.host,
